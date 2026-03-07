@@ -1,0 +1,13 @@
+{
+  "version": "0.16.0",
+  "environments": [
+    "cursor"
+  ],
+  "phases": [
+    "requirements",
+    "design",
+    "implementation"
+  ],
+  "createdAt": "2026-03-07T09:47:36.922Z",
+  "updatedAt": "2026-03-07T10:13:33.414Z"
+}
