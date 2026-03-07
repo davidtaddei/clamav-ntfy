@@ -1,14 +1,14 @@
 ---
 phase: design
 title: ClamAV Runner with ntfy.sh — System Design
-description: Architecture, components, and interfaces for the Bash runner script.
+description: Architecture, components, and interfaces for the runner script.
 ---
 
 # Design: ClamAV Runner with ntfy.sh Notifications
 
 ## Architecture Overview
 
-The system is a single Bash script that orchestrates ClamAV and ntfy.sh. There are no separate services or daemons; the script runs as the main process (systemd unit or Docker entrypoint) and executes a linear pipeline.
+The system is a single shell script that orchestrates ClamAV and ntfy.sh. There are no separate services or daemons; the script runs as the main process (systemd unit or Docker entrypoint) and executes a linear pipeline.
 
 ```mermaid
 flowchart LR
@@ -17,7 +17,7 @@ flowchart LR
         CLI[CLI args]
     end
 
-    subgraph Runner["clamav-ntfy runner (Bash)"]
+    subgraph Runner["clamav-ntfy runner (POSIX)"]
         direction TB
         Config[Config resolution]
         Freshclam[Optional: freshclam]
@@ -168,7 +168,7 @@ The runner is intended to run as the main process in a container; the design **p
 
 | Decision | Choice | Rationale / alternatives |
 |----------|--------|---------------------------|
-| **Single script** | One Bash file | Matches “runner” requirement; easy to drop into systemd/Docker; no install beyond Bash + curl + ClamAV. |
+| **Single script** | One script file | Matches “runner” requirement; easy to drop into systemd/Docker; no install beyond Shell + curl + ClamAV. |
 | **Config: env + CLI** | Both supported, CLI overrides env | Env for systemd/Docker; CLI for ad hoc and scripting; override avoids env “sticking” when testing. |
 | **Streaming ClamAV output** | Forward stdout/stderr in real time | Requirement: “forward logging”; journal and Docker logs see the same output as interactive run. |
 | **Parsing summary** | Use “SCAN SUMMARY” block + exit code | Exit code alone is enough for “infected” vs “error”; summary gives counts for message text. If summary missing (e.g. killed), fall back to exit code. |
