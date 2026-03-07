@@ -20,7 +20,7 @@ description: A configurable runner that executes ClamAV, parses output, and send
 ## Goals & Objectives
 **What do we want to achieve?**
 
-- **Primary:** Provide a **Bash** ClamAV runner script that:
+- **Primary:** Provide a **POSIX shell** ClamAV runner script that:
   - Optionally runs `freshclam` before scanning (configurable: run or skip).
   - Invokes `clamscan` (assumed on PATH) with configurable arguments.
   - Parses ClamAV stdout/stderr and exit codes to detect completion and presence of findings (infected files).
@@ -29,7 +29,7 @@ description: A configurable runner that executes ClamAV, parses output, and send
     - **Alert on findings** — notify when one or more infected files are detected; **one notification per run with a summary** (e.g. “3 infected files”), not per file.
   - Forwards ClamAV stdout/stderr unchanged to the script’s stdout/stderr so systemd journal and Docker logs capture the full scan output.
   - **Always exits 0**; infection and error status are communicated via ntfy.sh, not process exit code.
-- **Primary:** Require the user to supply ntfy.sh **topic** and **token** via environment variables or command-line arguments (no hardcoded secrets).
+- **Primary:** Require the user to supply ntfy.sh **topic** (required) and optionally **token** via environment variables or command-line arguments (no hardcoded secrets). Token is optional for secret-topic-only setups.
 - **Primary:** Support a **configurable ntfy base URL**, defaulting to the public server (`https://ntfy.sh`), for self-hosted instances.
 - **Primary:** Be usable as the main process in both **systemd** (e.g. service/timer) and **Docker** (e.g. ENTRYPOINT/CMD), with clear documentation and examples.
 
@@ -58,8 +58,8 @@ description: A configurable runner that executes ClamAV, parses output, and send
 ## Success Criteria
 **How will we know when we're done?**
 
-- A **Bash** runner script exists that:
-  - Accepts ntfy.sh **topic** and **token** via env vars and/or CLI args (documented names, e.g. `NTFY_TOPIC`, `NTFY_TOKEN` and `--ntfy-topic`, `--ntfy-token`).
+- A **POSIX shell** runner script exists that:
+  - Accepts ntfy.sh **topic** (required) and **token** (optional) via env vars and/or CLI args (e.g. `NTFY_TOPIC`, `NTFY_TOKEN`, `--ntfy-topic`, `--ntfy-token`).
   - Accepts **ntfy base URL** (configurable, default `https://ntfy.sh`).
   - Accepts configuration to **enable/disable** “alert on completion” and “alert on findings” independently (e.g. env or CLI flags).
   - Accepts configuration to **run or skip `freshclam`** before scanning.
@@ -71,7 +71,7 @@ description: A configurable runner that executes ClamAV, parses output, and send
 - Documentation or examples show:
   - How to run the script under systemd (unit file or snippet).
   - How to run the script as the main process in Docker (Dockerfile or compose snippet).
-- No secrets (topic/token) are hardcoded; they are supplied by the user via env or CLI.
+- No secrets are hardcoded; topic (required) and token (optional) are supplied by the user via env or CLI.
 
 ## Constraints & Assumptions
 **What limitations do we need to work within?**
@@ -86,7 +86,12 @@ description: A configurable runner that executes ClamAV, parses output, and send
 |-------|----------|
 | **ClamAV command** | Configurable: optionally run `freshclam` before `clamscan`. Assume `clamscan` is on PATH. |
 | **Alert on findings** | One notification per run with a summary (e.g. “N infected files”), not per infected file. |
-| **Script language** | Bash. |
+| **Script language** | POSIX sh (no Bash 4+). |
 | **Exit code** | Always exit 0; rely on ntfy.sh for infection/error alerts (no exit-code signalling to systemd/Docker). |
 | **ntfy base URL** | Configurable (env or CLI); default `https://ntfy.sh`. |
 | **Logging** | Forward ClamAV stdout/stderr unchanged to the script’s stdout/stderr for systemd journal and Docker logs. |
+| **Token** | Optional; when unset, no Authorization header (secret-topic-only ntfy). |
+| **Defaults** | run_freshclam on, alert_on_findings on, alert_on_completion off. |
+| **Scan target** | Required; fail fast with usage if user supplies no path. |
+| **freshclam failure** | Send warning notification, then proceed with clamscan. |
+| **Shell** | POSIX sh (no Bash 4+). |
