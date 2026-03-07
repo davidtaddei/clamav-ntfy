@@ -1,0 +1,15 @@
+# Pre-commit hooks: used in development and run in CI/CD.
+# Install: pip install pre-commit && pre-commit install
+# Run all: pre-commit run --all-files
+
+repos:
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.9.0.6
+    hooks:
+      - id: shellcheck
+        args: ["--severity=warning"]
+  - repo: https://github.com/shellcheck-py/shfmt-py
+    rev: v3.8.0.0
+    hooks:
+      - id: shfmt
+        args: ["-i", "2", "-ci"]
