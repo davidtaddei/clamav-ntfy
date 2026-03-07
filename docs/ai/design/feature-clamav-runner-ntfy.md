@@ -132,6 +132,38 @@ No persistent storage; all state is in-memory for the single run.
 
 ---
 
+## Docker image (Dockerfile)
+
+The runner is intended to run as the main process in a container; the design **provisions a Dockerfile that inherits from the official ClamAV images** and adds the runner script and any missing dependencies.
+
+### Base image
+
+- **Inherit from an official ClamAV image** (e.g. `clamav/clamav` or `clamav/clamav-debian` on Docker Hub, maintained by Cisco/ClamAV).
+- Choose a specific tag (e.g. `latest` or a version tag) to ensure reproducible builds; avoid untagged `latest` in production if stability is required.
+- Official images already provide `clamscan` and `freshclam` on PATH and appropriate user/permissions (e.g. non-root `clamav` user).
+
+### Additions in the Dockerfile
+
+- **curl:** Install if not present in the base image (e.g. Alpine: `apk add --no-cache curl`; Debian: `apt-get install -y --no-install-recommends curl`). Required for ntfy HTTP publish.
+- **Runner script:** Copy `clamav-ntfy-runner.sh` into the image (e.g. `/usr/local/bin/clamav-ntfy-runner.sh`) and set execute permission.
+- **ENTRYPOINT:** Set to the runner script path so the container’s main process is the runner.
+- **CMD:** Provide a default that includes `--` and at least one scan target (e.g. `["--", "--recursive", "/scan"]`) so that `docker run image` works without extra args; users can override via `docker run image [options] -- <clamscan args>` or env.
+- **Env:** Document or set default env (e.g. `NTFY_TOPIC=""`) so users must supply topic at runtime; no secrets in the image.
+- **User:** Prefer running as the same non-root user as the base image (e.g. `clamav`) when installing curl and copying the script; do not switch to root in CMD.
+- **Scan mount:** Document a conventional volume mount (e.g. `-v /host/path:/scan:ro`) so the default CMD has a valid in-container path to scan.
+
+### Behaviour
+
+- Single run per container start: the runner executes once (optional freshclam → clamscan → notifications) and exits 0; the container then stops. Suitable for cron-style or Kubernetes Job usage.
+- Logs: ClamAV stdout/stderr are forwarded to the container’s stdout/stderr for `docker logs` and orchestration.
+
+### Out of scope for design
+
+- Multi-stage builds or custom ClamAV builds; use the official image as-is except for the additions above.
+- Docker Compose or orchestration details; the design only provisions the Dockerfile and its contract (base image, ENTRYPOINT, CMD, env, and need for a scan path/volume).
+
+---
+
 ## Design Decisions
 
 | Decision | Choice | Rationale / alternatives |
@@ -145,6 +177,7 @@ No persistent storage; all state is in-memory for the single run.
 | **Default scan target** | None; fail fast | User must supply at least one path in pass-through args; if missing, print usage and exit (still 0 per requirement, or use 1 for usage error—implementation may choose). |
 | **Defaults** | run_freshclam=true, alert_on_findings=true, alert_on_completion=false | Freshclam and findings alerts on by default; completion alert off to reduce noise. |
 | **Portability** | POSIX sh | No Bash 4+; use variables only (no `declare -A`). Maximum portability for systemd/Docker. |
+| **Docker base image** | Inherit from official ClamAV image | Use `clamav/clamav` or `clamav/clamav-debian`; add only curl (if missing) and the runner script; ENTRYPOINT = runner, CMD = default scan args. Single run per container. |
 
 ---
 

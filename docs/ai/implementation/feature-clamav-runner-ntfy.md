@@ -1,0 +1,27 @@
+---
+phase: implementation
+title: ClamAV Runner with ntfy — Implementation
+description: Implementation notes for the runner script.
+---
+
+# Implementation: ClamAV Runner with ntfy
+
+## Delivered
+
+- **`clamav-ntfy-runner.sh`** — POSIX sh script; config via env and CLI; optional freshclam → clamscan → parse summary → ntfy notifications. Always exits 0 after a run; exit 1 for usage/validation errors.
+- **`README.md`** — Quick start, configuration table, systemd and Docker examples.
+
+## Code layout
+
+- Single script; no modules. Functions: `_parse_bool`, `usage`, `_ntfy_send`. Pass-through args kept in `"$@"` and passed to `clamscan "$@"` to preserve quoting (paths with spaces).
+- Temp dir via `mktemp -d` for log and exit-code file; `trap 'rm -rf "$TMPDIR_SCAN"' EXIT` for cleanup.
+- Summary parsing: `grep -E 'Infected files: [0-9]+'` / `Scanned files: [0-9]+'`; fallback to exit code when parsing fails.
+
+## Dependencies
+
+- `curl`, `clamscan` (and `freshclam` if run_freshclam on). `mktemp -d`, `grep -E` (POSIX).
+
+## Testing
+
+- Run `./clamav-ntfy-runner.sh --help` and with missing topic/target to confirm validation and exit 1.
+- Full run requires ClamAV and (optionally) a valid ntfy topic for live notifications.
