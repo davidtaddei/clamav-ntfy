@@ -70,4 +70,3 @@ description: Technical implementation notes, patterns, and code guidelines
 - Input validation
 - Data encryption
 - Secrets management
-

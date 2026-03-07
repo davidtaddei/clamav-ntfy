@@ -48,4 +48,3 @@ description: Clarify the problem space, gather requirements, and define success 
 - Unresolved questions
 - Items requiring stakeholder input
 - Research needed
-
