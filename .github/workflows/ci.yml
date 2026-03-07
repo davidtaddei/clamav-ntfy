@@ -14,6 +14,8 @@ jobs:
   pre-commit:
     name: pre-commit
     runs-on: ubuntu-latest
+    env:
+      SKIP: ${{ github.ref == 'refs/heads/main' && 'no-commit-to-branch' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
