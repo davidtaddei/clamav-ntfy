@@ -1,3 +1,5 @@
+[![CI](https://github.com/davidtaddei/clamav-ntfy/actions/workflows/ci.yml/badge.svg)](https://github.com/davidtaddei/clamav-ntfy/actions/workflows/ci.yml)
+
 # clamav-ntfy
 
 ClamAV runner that parses scan output and sends notifications via [ntfy.sh](https://ntfy.sh). Configurable alerts on completion and on findings; supports systemd and Docker.
