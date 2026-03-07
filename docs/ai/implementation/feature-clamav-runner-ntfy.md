@@ -25,3 +25,9 @@ description: Implementation notes for the runner script.
 
 - Run `./clamav-ntfy-runner.sh --help` and with missing topic/target to confirm validation and exit 1.
 - Full run requires ClamAV and (optionally) a valid ntfy topic for live notifications.
+
+## Quality gates & CI/CD
+
+- pre-commit is used for development and runs in CI/CD (see Implementation Guide).
+- Docker image is built in CI/CD for branches and main from `docker/Dockerfile`.
+- All checks must pass before merging to main.

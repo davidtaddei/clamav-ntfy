@@ -12,6 +12,7 @@ description: Technical implementation notes, patterns, and code guidelines
 - Prerequisites and dependencies
 - Environment setup steps
 - Configuration needed
+- **pre-commit:** Install and enable hooks for local development: `pip install pre-commit` (or equivalent), then `pre-commit install`. Run `pre-commit run --all-files` to check the whole repo. The same checks run in CI/CD on every push and pull request.
 
 ## Code Structure
 **How is the code organized?**
@@ -32,6 +33,13 @@ description: Technical implementation notes, patterns, and code guidelines
 - Design patterns being used
 - Code style guidelines
 - Common utilities/helpers
+
+## Quality Gates & CI/CD
+**What runs before code is merged?**
+
+- **pre-commit:** Used for development and run in CI/CD. All pre-commit hooks must pass on every push and pull request; configure locally with `pre-commit install`.
+- **Docker images:** Built in CI/CD for all branches and for `main`. The image is built from `docker/Dockerfile` (build context: repo root) to verify the image builds successfully. Image build runs on push and pull_request.
+- **Merge requirements:** All checks (pre-commit and Docker build) must pass before merging to `main`. Configure branch protection so that required status checks pass and (optionally) PRs are up to date with the base branch.
 
 ## Integration Points
 **How do pieces connect?**
