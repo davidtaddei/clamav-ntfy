@@ -57,4 +57,3 @@ description: Define the technical architecture, components, and data models
 - Scalability considerations
 - Security requirements
 - Reliability/availability needs
-
