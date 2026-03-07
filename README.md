@@ -87,22 +87,18 @@ sudo systemctl enable --now clamav-ntfy.timer
 
 ## Docker
 
-Example Dockerfile and run:
+The image inherits from the [official ClamAV image](https://hub.docker.com/r/clamav/clamav-debian) and adds curl plus the runner script. Dockerfile lives in `docker/`.
 
-**Dockerfile**
+**Build** (from repo root):
 
-```dockerfile
-FROM clamav/clamav:latest
-# Install curl if not present
-USER root
-RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
-COPY clamav-ntfy-runner.sh /usr/local/bin/
-RUN chmod +x /usr/local/bin/clamav-ntfy-runner.sh
-USER clamav
-ENV NTFY_TOPIC=""
-ENV NTFY_TOKEN=""
-ENTRYPOINT ["/usr/local/bin/clamav-ntfy-runner.sh"]
-CMD ["--", "--recursive", "/scan"]
+```sh
+docker build -f docker/Dockerfile -t clamav-ntfy .
+```
+
+To pin a specific ClamAV version:
+
+```sh
+docker build -f docker/Dockerfile --build-arg CLAMAV_IMAGE=clamav/clamav-debian:1.0 -t clamav-ntfy .
 ```
 
 **Run**
