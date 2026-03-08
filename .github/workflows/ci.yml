@@ -55,4 +55,4 @@ jobs:
           push: ${{ github.ref == 'refs/heads/main' }}
           load: false
           tags: |
-            ghcr.io/davidtaddei/clamav-ntfy:latest-clamav-${{ steps.clamav.outputs.version }}
+            ghcr.io/${{ github.repository }}:latest-clamav-${{ steps.clamav.outputs.version }}
