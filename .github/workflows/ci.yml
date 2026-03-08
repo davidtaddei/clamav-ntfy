@@ -26,15 +26,25 @@ jobs:
   docker-build:
     name: Docker build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Get ClamAV version
         id: clamav
         run: |
-          CLAMAV_VERSION=$(docker run --rm clamav/clamav:latest clamscan --version | grep -oP 'ClamAV \K[0-9]+\.[0-9]+\.[0-9]+')
+          CLAMAV_VERSION=$(docker run --rm clamav/clamav-debian:latest clamscan --version | grep -oP 'ClamAV \K[0-9]+\.[0-9]+\.[0-9]+')
           echo "version=$CLAMAV_VERSION" >> $GITHUB_OUTPUT
 
       - name: Build image
