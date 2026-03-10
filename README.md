@@ -120,6 +120,29 @@ docker run --rm -e NTFY_TOPIC=t -e NTFY_BASE_URL=https://ntfy.example.com \
   clamav-ntfy --no-run-freshclam --alert-on-completion -- --recursive /scan
 ```
 
+## Unraid (Community Applications)
+
+This image can be used as an **Unraid application** via the Community Applications marketplace by defining a template that:
+
+- Uses the published image, for example: `ghcr.io/davidtaddei/clamav-ntfy:latest`.
+- Exposes environment variables as template fields:
+  - `NTFY_TOPIC` (required).
+  - `NTFY_TOKEN` (optional).
+  - `NTFY_BASE_URL` (optional, default `https://ntfy.sh`).
+  - Boolean toggles for `ALERT_ON_COMPLETION`, `ALERT_ON_FINDINGS`, and `RUN_FRESHCLAM`.
+- Defines a volume mapping for the path to scan, e.g. map an Unraid share to `/scan` (read-only).
+
+A minimal Unraid-style configuration is equivalent to:
+
+```sh
+docker run --rm \
+  -e NTFY_TOPIC=my-topic \
+  -e ALERT_ON_FINDINGS=1 \
+  -e RUN_FRESHCLAM=1 \
+  -v /mnt/user/my-share:/scan:ro \
+  ghcr.io/davidtaddei/clamav-ntfy:latest
+```
+
 ## Docs
 
 - [Requirements](docs/ai/requirements/feature-clamav-runner-ntfy.md)
