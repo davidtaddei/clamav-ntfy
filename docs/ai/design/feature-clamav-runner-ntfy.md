@@ -157,6 +157,21 @@ The runner is intended to run as the main process in a container; the design **p
 - Single run per container start: the runner executes once (optional freshclam → clamscan → notifications) and exits 0; the container then stops. Suitable for cron-style or Kubernetes Job usage.
 - Logs: ClamAV stdout/stderr are forwarded to the container’s stdout/stderr for `docker logs` and orchestration.
 
+### Unraid application packaging
+
+The same Docker image is intended to be used as an **Unraid application** via the Community Applications marketplace by providing an Unraid template that:
+
+- References the published Docker image for this runner.
+- Exposes **env vars** as template fields:
+  - `NTFY_TOPIC` (required).
+  - `NTFY_TOKEN` (optional).
+  - `NTFY_BASE_URL` (optional, default `https://ntfy.sh`).
+  - Boolean toggles (e.g. `ALERT_ON_COMPLETION`, `ALERT_ON_FINDINGS`, `RUN_FRESHCLAM`) mapped to Unraid’s on/off flags.
+- Defines **volume mappings** for:
+  - The path to scan (e.g. `/scan`) pointing to a user-selected Unraid share or path.
+  - Optional ClamAV DB/cache directory if the base image exposes one and we want it persisted across runs.
+- Documents **default command/arguments** (e.g. `-- --recursive /scan`) so a typical Unraid user can install from CA, set topic/token, pick a share to scan, and run without crafting manual Docker CLI invocations.
+
 ### Out of scope for design
 
 - Multi-stage builds or custom ClamAV builds; use the official image as-is except for the additions above.
@@ -178,6 +193,7 @@ The runner is intended to run as the main process in a container; the design **p
 | **Defaults** | run_freshclam=true, alert_on_findings=true, alert_on_completion=false | Freshclam and findings alerts on by default; completion alert off to reduce noise. |
 | **Portability** | POSIX sh | No Bash 4+; use variables only (no `declare -A`). Maximum portability for systemd/Docker. |
 | **Docker base image** | Inherit from official ClamAV image | Use `clamav/clamav` or `clamav/clamav-debian`; add only curl (if missing) and the runner script; ENTRYPOINT = runner, CMD = default scan args. Single run per container. |
+| **Unraid integration** | Use same Docker image with an Unraid CA template | No Unraid-specific build; treat Unraid as an orchestrator that supplies env/volumes/args via template, keeping image generic and reusable. |
 
 ---
 
