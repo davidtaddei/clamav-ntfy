@@ -1,0 +1,85 @@
+<?xml version="1.0"?>
+<Container>
+  <Name>clamav-ntfy</Name>
+  <Repository>ghcr.io/davidtaddei/clamav-ntfy:latest</Repository>
+  <Registry>https://ghcr.io/davidtaddei/clamav-ntfy</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support/>
+  <Project/>
+  <Overview>ClamAV runner that parses scan output and sends notifications via ntfy.sh. This template wraps the ghcr.io/davidtaddei/clamav-ntfy image for Unraid.</Overview>
+  <Category>Security: Antivirus</Category>
+  <WebUI/>
+  <TemplateURL/>
+  <Icon/>
+  <ExtraParams/>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Description>ClamAV scan runner with ntfy.sh notifications. Configure ntfy topic/token and a share to scan via this template.</Description>
+  <Networking>
+    <Mode>bridge</Mode>
+  </Networking>
+  <Data>
+    <Volume>
+      <HostDir>/mnt/user</HostDir>
+      <ContainerDir>/scan</ContainerDir>
+      <Mode>ro</Mode>
+    </Volume>
+  </Data>
+  <Environment>
+    <Variable>
+      <Name>NTFY_TOPIC</Name>
+      <Value/>
+      <Default/>
+      <Description>ntfy topic (required). Example: my-secret-topic.</Description>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Name>NTFY_TOKEN</Name>
+      <Value/>
+      <Default/>
+      <Description>Optional ntfy auth token. Leave empty for secret-topic-only setups.</Description>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Name>NTFY_BASE_URL</Name>
+      <Value>https://ntfy.sh</Value>
+      <Default>https://ntfy.sh</Default>
+      <Description>Base URL for ntfy (change for self-hosted instances).</Description>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Name>ALERT_ON_COMPLETION</Name>
+      <Value>0</Value>
+      <Default>0</Default>
+      <Description>Set to 1 to enable completion notifications.</Description>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Name>ALERT_ON_FINDINGS</Name>
+      <Value>1</Value>
+      <Default>1</Default>
+      <Description>Set to 1 to enable findings notifications.</Description>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Name>RUN_FRESHCLAM</Name>
+      <Value>1</Value>
+      <Default>1</Default>
+      <Description>Set to 1 to run freshclam before each scan.</Description>
+      <Mode/>
+    </Variable>
+  </Environment>
+  <Config Name="Scan share" Target="/scan" Default="/mnt/user" Mode="rw" Description="Unraid share or path to scan, mapped to /scan in the container." Type="Path"/>
+  <Config Name="NTFY_TOPIC" Target="NTFY_TOPIC" Default="" Mode="" Description="ntfy topic (required)." Type="Variable"/>
+  <Config Name="NTFY_TOKEN" Target="NTFY_TOKEN" Default="" Mode="" Description="Optional ntfy auth token." Type="Variable"/>
+  <Config Name="NTFY_BASE_URL" Target="NTFY_BASE_URL" Default="https://ntfy.sh" Mode="" Description="Base URL for ntfy server." Type="Variable"/>
+  <Config Name="ALERT_ON_COMPLETION" Target="ALERT_ON_COMPLETION" Default="0" Mode="" Description="1 to enable completion notifications." Type="Variable"/>
+  <Config Name="ALERT_ON_FINDINGS" Target="ALERT_ON_FINDINGS" Default="1" Mode="" Description="1 to enable findings notifications." Type="Variable"/>
+  <Config Name="RUN_FRESHCLAM" Target="RUN_FRESHCLAM" Default="1" Mode="" Description="1 to run freshclam before each scan." Type="Variable"/>
+</Container>
