@@ -32,6 +32,7 @@ description: A configurable runner that executes ClamAV, parses output, and send
 - **Primary:** Require the user to supply ntfy.sh **topic** (required) and optionally **token** via environment variables or command-line arguments (no hardcoded secrets). Token is optional for secret-topic-only setups.
 - **Primary:** Support a **configurable ntfy base URL**, defaulting to the public server (`https://ntfy.sh`), for self-hosted instances.
 - **Primary:** Be usable as the main process in both **systemd** (e.g. service/timer) and **Docker** (e.g. ENTRYPOINT/CMD), with clear documentation and examples.
+- **Primary:** Be usable as an **Unraid application** installable from the Unraid Community Applications marketplace, with clear mapping of environment variables and volumes in the template so Unraid users can configure topics, tokens, and scan paths from the UI.
 
 - **Secondary:** Runner should be easy to configure (env vars and/or CLI flags), and behave predictably so Docker logs and journal capture full ClamAV output.
 
@@ -50,6 +51,7 @@ description: A configurable runner that executes ClamAV, parses output, and send
 - **As an operator,** I want to receive an alert on ntfy.sh if the clamscan process exits in a non-zero fashion stating the scan is incomplete.
 - **As a deployer,** I want to run this runner as a systemd service so that it integrates with the system’s scheduling and logging.
 - **As a deployer,** I want to run this runner as the main process in a Docker container so that I can use it in containerized workflows without installing it on the host.
+- **As an Unraid user,** I want to deploy this runner as an Unraid application from the Community Applications marketplace, so that I can configure ntfy settings and scan paths via the Unraid UI without hand-writing Docker commands.
 
 **Edge cases to consider:**
 - Findings notification: always a single summary per run (e.g. “N infected, M scanned”) to avoid noise and rate limits.
@@ -71,6 +73,10 @@ description: A configurable runner that executes ClamAV, parses output, and send
 - Documentation or examples show:
   - How to run the script under systemd (unit file or snippet).
   - How to run the script as the main process in Docker (Dockerfile or compose snippet).
+- An Unraid Community Applications–compatible template (or documented example) exists that:
+  - Uses the published Docker image for this runner.
+  - Exposes configuration for `NTFY_TOPIC`, `NTFY_TOKEN`, `NTFY_BASE_URL`, and alert toggles as Unraid template variables.
+  - Defines volume mappings for scan paths and ClamAV data in a way that works with typical Unraid storage layouts.
 - No secrets are hardcoded; topic (required) and token (optional) are supplied by the user via env or CLI.
 
 ## Constraints & Assumptions
