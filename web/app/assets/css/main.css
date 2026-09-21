@@ -1,0 +1,119 @@
+:root {
+  --ink: #0e1412;
+  --panel: rgba(18, 28, 24, 0.72);
+  --panel-solid: #121c18;
+  --line: rgba(184, 255, 60, 0.18);
+  --text: #e7f2ea;
+  --muted: #8aa396;
+  --acid: #b8ff3c;
+  --acid-dim: #7cb82a;
+  --warn: #ffb347;
+  --danger: #ff5c5c;
+  --ok: #3dff9a;
+  --glow: rgba(184, 255, 60, 0.28);
+  --radius: 18px;
+  --font-display: "Syne", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+body {
+  background-image:
+    radial-gradient(
+      ellipse 80% 50% at 10% -10%,
+      rgba(184, 255, 60, 0.14),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 60% 40% at 100% 0%,
+      rgba(61, 255, 154, 0.08),
+      transparent 50%
+    ),
+    linear-gradient(rgba(184, 255, 60, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(184, 255, 60, 0.03) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    48px 48px,
+    48px 48px;
+  background-attachment: fixed;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--acid);
+}
+
+::selection {
+  background: var(--acid);
+  color: var(--ink);
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 var(--glow);
+  }
+  70% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scanline {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(220%);
+  }
+}
+
+.rise {
+  animation: rise-in 0.55s ease both;
+}
+
+.rise-delay-1 {
+  animation-delay: 0.08s;
+}
+
+.rise-delay-2 {
+  animation-delay: 0.16s;
+}
+
+.rise-delay-3 {
+  animation-delay: 0.24s;
+}

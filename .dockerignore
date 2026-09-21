@@ -1,0 +1,13 @@
+.git
+.github
+docs
+web/node_modules
+web/.nuxt
+web/.output
+web/.yarn
+**/__pycache__
+**/*.pyc
+.venv
+venv
+.pytest_cache
+**/.DS_Store

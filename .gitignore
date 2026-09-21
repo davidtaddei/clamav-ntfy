@@ -4,3 +4,11 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+
+# Nuxt web UI
+web/node_modules/
+web/.nuxt/
+web/.output/
+web/dist/
+web/.yarn/*
+!web/.yarn/releases
