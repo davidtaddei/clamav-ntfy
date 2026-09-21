@@ -167,7 +167,13 @@ trap 'rm -rf "$TMPDIR_SCAN"' EXIT
 CLAMSCAN_LOG="$TMPDIR_SCAN/log"
 CLAMSCAN_EXIT="$TMPDIR_SCAN/exit"
 # Run clamscan; tee to log so we see output and can parse. Capture exit code in file.
-( clamscan "$@"; echo $? > "$CLAMSCAN_EXIT" ) 2>&1 | tee "$CLAMSCAN_LOG" || true
+# Prefer line-buffered output when stdbuf is available (live log tail in the UI).
+if command -v stdbuf >/dev/null 2>&1; then
+    _buf() { stdbuf -oL -eL "$@"; }
+else
+    _buf() { "$@"; }
+fi
+( _buf clamscan "$@"; echo $? > "$CLAMSCAN_EXIT" ) 2>&1 | _buf tee "$CLAMSCAN_LOG" || true
 clamscan_exit=2
 [ -f "$CLAMSCAN_EXIT" ] && clamscan_exit=$(cat "$CLAMSCAN_EXIT")
 
