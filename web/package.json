@@ -14,7 +14,7 @@
     "lint-check": "eslint app/composables app/types server eslint.config.mjs nuxt.config.ts"
   },
   "dependencies": {
-    "nuxt": "^4.5.2",
+    "nuxt": "^4.6.4",
     "vue": "^3.5.42",
     "vue-router": "^5.3.1"
   },
