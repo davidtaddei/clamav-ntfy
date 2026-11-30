@@ -4,6 +4,8 @@ Nuxt console for the ClamAV scan service. In production the static build is serv
 
 ## Develop
 
+Requires Node 22+ and Yarn 4; run `corepack enable` once so `yarn` matches the `packageManager` pin in `package.json`.
+
 ```sh
 # API on :8080
 NTFY_TOPIC=dev SCAN_PATH=/tmp python -m api

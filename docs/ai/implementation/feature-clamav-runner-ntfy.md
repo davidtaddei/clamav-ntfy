@@ -8,7 +8,7 @@ description: Implementation notes for the runner script.
 
 ## Delivered
 
-- **`clamav-ntfy-runner.sh`** — POSIX sh script; config via env and CLI; optional freshclam → clamscan → parse summary → ntfy notifications. Always exits 0 after a run; exit 1 for usage/validation errors.
+- **`api/clamav-ntfy-runner.sh`** — POSIX sh script (moved under `api/` with the scan service, which invokes it per job); config via env and CLI; optional freshclam → clamscan → parse summary → ntfy notifications. Always exits 0 after a run; exit 1 for usage/validation errors.
 - **`README.md`** — Quick start, configuration table, systemd and Docker examples.
 
 ## Code layout
@@ -23,11 +23,11 @@ description: Implementation notes for the runner script.
 
 ## Testing
 
-- Run `./clamav-ntfy-runner.sh --help` and with missing topic/target to confirm validation and exit 1.
+- Run `./api/clamav-ntfy-runner.sh --help` and with missing topic/target to confirm validation and exit 1.
 - Full run requires ClamAV and (optionally) a valid ntfy topic for live notifications.
 
 ## Quality gates & CI/CD
 
-- pre-commit is used for development and runs in CI/CD (see Implementation Guide).
-- Docker image is built in CI/CD for branches and main from `docker/Dockerfile`.
+- pre-commit is used for development and runs in CI/CD (see Implementation Guide); shellcheck covers the runner.
+- Docker image is built in CI/CD for branches and main from `docker/Dockerfile`; since the scan service, its ENTRYPOINT is the service rather than the runner (see [scan service design](../design/feature-scan-service.md)).
 - All checks must pass before merging to main.

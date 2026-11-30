@@ -15,7 +15,7 @@ Long-running ClamAV scan service with [ntfy.sh](https://ntfy.sh) notifications a
 ## Requirements
 
 - **Service:** Python 3 with deps from `api/requirements.txt` (FastAPI, uvicorn, Pydantic), plus `curl`, `clamscan` (and optionally `freshclam`) on `PATH`
-- **Web (dev):** Node 22+, Yarn
+- **Web (dev):** Node 22+, Yarn 4 via `corepack enable` (pinned in `web/package.json`)
 - **One-shot runner:** POSIX shell (`sh`), same ClamAV/`curl` deps
 - **ntfy:** topic (required); token optional for secret-topic-only setups
 

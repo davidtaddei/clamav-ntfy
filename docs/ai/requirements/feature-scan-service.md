@@ -30,10 +30,10 @@ description: Long-running service that periodically scans a configured path and 
 - **Primary:** Expose the scan API via **FastAPI** with **Pydantic** request/response models.
 - **Secondary:** Keep the one-shot runner available for ad-hoc and Job-style use; the service invokes it for each scan job.
 - **Secondary:** Health/status endpoint for orchestration and Unraid WebUI checks.
+- **Secondary (added during implementation):** Web console (Nuxt) served by the service, plus job history, log tail, on-demand freshclam and optional quarantine (list/delete/restore) via the API.
 
 - **Non-goals (explicitly out of scope):**
   - API authentication / authorization (no auth system; rely on network isolation or an external reverse proxy).
-  - Full REST management UI.
   - Parallel concurrent clamscan jobs (serialize scans).
   - Replacing ntfy with other notification backends.
   - Inotify/filesystem watchers (webhooks are the on-demand mechanism).
@@ -69,7 +69,7 @@ description: Long-running service that periodically scans a configured path and 
 **What limitations do we need to work within?**
 
 - **Technical:** Reuse `clamav-ntfy-runner.sh` for scan + ntfy logic where practical.
-- **Technical:** Service uses FastAPI + uvicorn + Pydantic (installed in the Docker image via `requirements.txt`).
+- **Technical:** Service uses FastAPI + uvicorn + Pydantic (installed in the Docker image via `api/requirements.txt`).
 - **Assumptions:** Default scan path is mounted/available (e.g. `/scan`); callers pass container-visible paths.
 - **Assumptions:** ClamAV exit/notification semantics unchanged (runner still exits 0 after a job).
 - **Assumptions:** API is reachable only on trusted/private networks, or operators terminate TLS/auth externally.
