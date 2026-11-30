@@ -1,4 +1,4 @@
-# CI: pre-commit and Docker build. All jobs must pass before merging to main.
+# CI: pre-commit, Python tests, web lint and Docker build. All jobs must pass before merging to main.
 # Branch protection should require this workflow for main.
 
 name: CI
@@ -24,6 +24,40 @@ jobs:
         with:
           python-version: "3.13"
       - uses: pre-commit/action@v3.0.1
+
+  python-tests:
+    name: Python tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: python -m pip install -r api/requirements.txt
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  web:
+    name: Web lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # Yarn version comes from packageManager in web/package.json
+      - name: Enable corepack
+        run: corepack enable
+      - name: Install dependencies
+        run: yarn install --immutable
+      - name: Prettier
+        run: yarn format-check
+      - name: ESLint
+        run: yarn lint-check
 
   docker-build:
     name: Docker build

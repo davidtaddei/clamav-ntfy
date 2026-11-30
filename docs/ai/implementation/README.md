@@ -38,8 +38,10 @@ description: Technical implementation notes, patterns, and code guidelines
 **What runs before code is merged?**
 
 - **pre-commit:** Used for development and run in CI/CD. All pre-commit hooks must pass on every push and pull request; configure locally with `pre-commit install`.
+- **Python tests:** `python -m unittest discover -s tests -v` after installing `api/requirements.txt`; runs on push and pull_request.
+- **Web lint:** In `web/`, `corepack enable`, `yarn install --immutable`, then `yarn format-check` (Prettier) and `yarn lint-check` (ESLint); runs on push and pull_request.
 - **Docker images:** Built in CI/CD for all branches and for `main`. The image is built from `docker/Dockerfile` (build context: repo root) to verify the image builds successfully. Image build runs on push and pull_request.
-- **Merge requirements:** All checks (pre-commit and Docker build) must pass before merging to `main`. Configure branch protection so that required status checks pass and (optionally) PRs are up to date with the base branch.
+- **Merge requirements:** All checks (pre-commit, Python tests, web lint and Docker build) must pass before merging to `main`. Configure branch protection so that required status checks pass and (optionally) PRs are up to date with the base branch.
 
 ## Integration Points
 **How do pieces connect?**
